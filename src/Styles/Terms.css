@@ -1,42 +1,19 @@
 /* ==========================================================================
-   Terms Page Component Styles
+   Terms of Service Page
    ========================================================================== */
 
-.legal-page-root {
-  width: 100%;
+.terms-page-root .legal-card {
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(79, 227, 176, 0.06), transparent 70%),
+    linear-gradient(180deg, rgba(236, 244, 228, 0.045) 0%, rgba(236, 244, 228, 0.015) 100%),
+    var(--bg-card);
 }
 
-.legal-container {
-  max-width: 860px;
+.terms-page-root .legal-card p a {
+  color: var(--lime);
+  font-weight: 600;
 }
 
-.legal-card {
-  padding: 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.legal-card h2 {
-  font-size: 1.35rem;
-  color: var(--text-primary);
-  margin-top: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.legal-card h2:first-of-type {
-  margin-top: 0;
-}
-
-.legal-card p {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-@media (max-width: 768px) {
-  .legal-card {
-    padding: 2rem 1.5rem;
-  }
+.terms-page-root .legal-card p a:hover {
+  text-decoration: underline;
 }

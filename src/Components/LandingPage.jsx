@@ -1,428 +1,407 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useChatModal } from '../lib/chatModalContext.js';
+import { getProvider } from '../config/aiProviders.js';
 import '../Styles/LandingPage.css';
 
-export default function LandingPage({ userData }) {
-  const navigate = useNavigate();
+const POPULAR_MODELS = [
+  {
+    providerId: 'openai',
+    model: 'gpt-4o-mini',
+    name: 'GPT-4o mini',
+    desc: 'Fast, affordable and great at everyday reasoning, writing and code.',
+    tag: 'Best all-rounder',
+  },
+  {
+    providerId: 'anthropic',
+    model: 'claude-3-5-sonnet-latest',
+    name: 'Claude 3.5 Sonnet',
+    desc: 'Thoughtful long-form writing, careful analysis and clean code.',
+    tag: 'Best for writing',
+  },
+  {
+    providerId: 'google',
+    model: 'gemini-2.0-flash',
+    name: 'Gemini 2.0 Flash',
+    desc: 'Low-latency multimodal answers with a huge context window.',
+    tag: 'Fastest multimodal',
+  },
+  {
+    providerId: 'groq',
+    model: 'llama-3.3-70b-versatile',
+    name: 'Llama 3.3 70B',
+    desc: 'Open-weight power served at ultra-low latency on Groq.',
+    tag: 'Best open model',
+  },
+];
 
-  // Interactive Rental Simulator State
-  const [rentType, setRentType] = useState('ai'); // 'ai' or 'human'
-  const [tier, setTier] = useState('intermediate'); // 'basic', 'intermediate', 'advanced'
-  const [hours, setHours] = useState(10);
+const HOW_STEPS = [
+  {
+    num: '01',
+    title: 'Add your API key',
+    desc: 'Pick a provider and paste your key. It lives in this tab\u2019s memory only — never saved, never sent to us.',
+  },
+  {
+    num: '02',
+    title: 'Chat in the modal',
+    desc: 'Ask anything. Requests go straight from your browser to the model provider, with the conversation kept in the window.',
+  },
+  {
+    num: '03',
+    title: 'Close. Everything resets.',
+    desc: 'Messages are wiped the moment you close the modal or start a new chat. No history, no accounts, no trace.',
+  },
+];
 
-  // Rate definitions (Credit Tokens & USD per hour)
-  const rates = {
-    ai: {
-      basic: { token: 5, usd: 1.99, name: 'Basic AI Autonomous Agent', speed: 'Ultra-Fast (Headless)' },
-      intermediate: { token: 12, usd: 4.99, name: 'Intermediate AI Pipeline', speed: 'High Compute (Selenium/Puppeteer)' },
-      advanced: { token: 25, usd: 9.99, name: 'Advanced Reasoning & LLM Agent', speed: 'GPU Cluster & Deep Analysis' },
-    },
-    human: {
-      basic: { token: 15, usd: 9.99, name: 'Verified Junior Specialist', speed: 'Standard Business Hours' },
-      intermediate: { token: 35, usd: 24.99, name: 'Senior Automation Engineer', speed: 'Dedicated Sprint Capacity' },
-      advanced: { token: 75, usd: 49.99, name: 'Principal Smart Contract Architect', speed: 'Direct Consultation & Execution' },
-    },
-  };
+const HIGHLIGHTS = [
+  'Bring your own API key — OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter or any compatible endpoint',
+  'Direct browser-to-provider requests: no OpenRent server sits in the middle',
+  'No accounts, no cookies, no localStorage for keys or conversations',
+  'OpenRent\u2019s own hosted provider is on the roadmap — the modal is built for it',
+];
 
-  const currentRate = rates[rentType][tier];
-  const totalTokens = currentRate.token * hours;
-  const totalUSD = (currentRate.usd * hours).toFixed(2);
-
-  const handleStartRent = () => {
-    if (userData?.address) {
-      navigate('/Dashboard', { state: { selectedTier: tier, selectedType: rentType, hours } });
-    } else {
-      navigate('/Demo', { state: { from: '/Dashboard' } });
-    }
-  };
+export default function LandingPage() {
+  const { openChat } = useChatModal();
 
   return (
-    <div className="landing-page-root">
-      {/* 1. HERO SECTION */}
-      <section className="hero-section">
-        <div className="hero-glow-blob blob-1" />
-        <div className="hero-glow-blob blob-2" />
-
-        <div className="container hero-container">
-          {/* Left Column: Copy & Actions */}
-          <div className="hero-content">
-            <div className="hero-badge animate-fade-in">
-              <span className="badge-dot pulse-dot" />
-              <span>HEDERA HASHGRAPH EVM • DECENTRALIZED WORKFORCE</span>
-            </div>
+    <div className="landing-root">
+      {/* ============================ HERO ============================ */}
+      <section className="hero">
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <span className="badge badge-lime hero-badge">
+              <span className="badge-dot" aria-hidden="true" />
+              Rent frontier AI models · bring your own key
+            </span>
 
             <h1 className="hero-title">
-              Rent On-Demand <span className="gradient-text">AI Agents</span> & Elite Human Specialists
+              Rent frontier <span className="marker">AI models.</span>
+              <br />
+              Chat in seconds.
             </h1>
 
             <p className="hero-subtitle">
-              Scale your development, data scraping, and automation pipelines with verifiable, sandboxed agents. Settled with micro-second Hedera consensus and native CreditTokens.
+              OpenRent AI gives you one clean chat modal for GPT-4o, Claude, Gemini, Llama and
+              more. Add your own API key, talk to any model, and walk away — conversations reset
+              every time you close the window.
             </p>
 
-            <div className="hero-cta-group">
-              <button onClick={handleStartRent} className="btn btn-primary btn-lg hero-btn" id="hero-cta-primary">
-                <span>{userData?.address ? 'Go to Client Console' : 'Launch App & Connect'}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <div className="hero-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => openChat()}>
+                Launch ephemeral chat
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
-
-              <Link to="/services" className="btn btn-secondary btn-lg" id="hero-cta-services">
-                Explore Services
+              <Link to="/models" className="btn btn-outline btn-lg">
+                Browse models
               </Link>
             </div>
 
-            {/* Live Stats Strip */}
-            <div className="hero-stats-grid">
-              <div className="stat-card">
-                <span className="stat-number">100K+</span>
-                <span className="stat-desc">Tasks Executed</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-number">&lt; 2.5s</span>
-                <span className="stat-desc">Consensus Finality</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-number">$0.0001</span>
-                <span className="stat-desc">Avg. Settlement Fee</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-number">99.99%</span>
-                <span className="stat-desc">Sandbox Uptime</span>
-              </div>
-            </div>
+            <ul className="hero-trust">
+              <li>No sign-up</li>
+              <li>Keys stay in memory</li>
+              <li>Chats reset on close</li>
+            </ul>
           </div>
 
-          {/* Right Column: Interactive Rental Cost Simulator */}
-          <div className="hero-simulator-col">
-            <div className="simulator-card glass-card highlight">
-              <div className="simulator-header">
-                <div className="simulator-title-group">
-                  <span className="sim-badge">INTERACTIVE SIMULATOR</span>
-                  <h3>Configure & Rent Workforce</h3>
+          {/* Hero chat mock */}
+          <div className="hero-visual" aria-hidden="true">
+            <div className="hero-blob" />
+            <div className="mock-window">
+              <div className="mock-topbar">
+                <div className="mock-dots">
+                  <span />
+                  <span />
+                  <span />
                 </div>
-                <div className="sim-network-status">
-                  <span className="badge-dot pulse-dot" />
-                  <span>Hedera Live</span>
+                <span className="mock-title">openrent.ai / ephemeral chat</span>
+                <span className="mock-live">
+                  <span className="mock-live-dot" />
+                  live
+                </span>
+              </div>
+
+              <div className="mock-provider-row">
+                <span className="mock-model-chip is-active">✳ GPT-4o mini</span>
+                <span className="mock-model-chip">A Claude</span>
+                <span className="mock-model-chip">G Gemini</span>
+                <span className="mock-model-chip">⚡ Llama</span>
+              </div>
+
+              <div className="mock-thread">
+                <div className="mock-msg mock-msg-user">
+                  <span className="mock-avatar">You</span>
+                  <p>Explain vector databases like I&apos;m five.</p>
+                </div>
+                <div className="mock-msg mock-msg-ai">
+                  <span className="mock-avatar mock-avatar-ai">✦</span>
+                  <p>
+                    Imagine a giant library where books are shelved by <em>meaning</em> instead of
+                    title — ask a question and the librarian hands you the closest matches.
+                  </p>
+                </div>
+                <div className="mock-msg mock-msg-user">
+                  <span className="mock-avatar">You</span>
+                  <p>Now compare that to a normal database.</p>
                 </div>
               </div>
 
-              {/* Workforce Mode Toggle */}
-              <div className="sim-toggle-row">
-                <button
-                  className={`sim-toggle-btn ${rentType === 'ai' ? 'active' : ''}`}
-                  onClick={() => setRentType('ai')}
-                  type="button"
-                >
-                  🤖 Autonomous AI Agent
-                </button>
-                <button
-                  className={`sim-toggle-btn ${rentType === 'human' ? 'active' : ''}`}
-                  onClick={() => setRentType('human')}
-                  type="button"
-                >
-                  👤 Human Specialist
-                </button>
+              <div className="mock-composer">
+                <span className="mock-placeholder">Message GPT-4o mini…</span>
+                <span className="mock-send">↑</span>
               </div>
+            </div>
 
-              {/* Complexity Tier Selection */}
-              <div className="sim-tier-group">
-                <label className="sim-label">Complexity Tier</label>
-                <div className="sim-tier-buttons">
-                  <button
-                    className={`tier-btn ${tier === 'basic' ? 'selected' : ''}`}
-                    onClick={() => setTier('basic')}
-                    type="button"
-                  >
-                    <span className="tier-name">Basic</span>
-                    <span className="tier-rate">{rates[rentType].basic.token} CT/hr</span>
-                  </button>
-                  <button
-                    className={`tier-btn ${tier === 'intermediate' ? 'selected' : ''}`}
-                    onClick={() => setTier('intermediate')}
-                    type="button"
-                  >
-                    <span className="tier-name">Intermediate</span>
-                    <span className="tier-rate">{rates[rentType].intermediate.token} CT/hr</span>
-                  </button>
-                  <button
-                    className={`tier-btn ${tier === 'advanced' ? 'selected' : ''}`}
-                    onClick={() => setTier('advanced')}
-                    type="button"
-                  >
-                    <span className="tier-name">Advanced</span>
-                    <span className="tier-rate">{rates[rentType].advanced.token} CT/hr</span>
-                  </button>
-                </div>
-              </div>
+            <div className="mock-float mock-float-key">
+              <span className="mock-float-icon">🔑</span>
+              <span>
+                <strong>API key</strong>
+                <small>in-memory only</small>
+              </span>
+            </div>
+            <div className="mock-float mock-float-reset">
+              <span className="mock-float-icon">↺</span>
+              <span>
+                <strong>Chats reset</strong>
+                <small>on close</small>
+              </span>
+            </div>
+          </div>
+        </div>
 
-              {/* Duration Slider */}
-              <div className="sim-slider-group">
-                <div className="slider-header-row">
-                  <label className="sim-label">Duration / Compute Hours</label>
-                  <span className="slider-value-pill">{hours} Hours</span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="100"
-                  value={hours}
-                  onChange={(e) => setHours(Number(e.target.value))}
-                  className="sim-range-slider"
-                />
-                <div className="slider-min-max">
-                  <span>1 hr</span>
-                  <span>50 hrs</span>
-                  <span>100 hrs</span>
-                </div>
-              </div>
+        {/* Stats strip */}
+        <div className="container">
+          <div className="hero-stats">
+            <div className="hero-stat">
+              <span className="hero-stat-value">7+</span>
+              <span className="hero-stat-label">Providers in one modal</span>
+            </div>
+            <div className="hero-stat">
+              <span className="hero-stat-value">0</span>
+              <span className="hero-stat-label">Accounts or sign-ups</span>
+            </div>
+            <div className="hero-stat">
+              <span className="hero-stat-value">0</span>
+              <span className="hero-stat-label">Messages ever stored</span>
+            </div>
+            <div className="hero-stat">
+              <span className="hero-stat-value">HBAR</span>
+              <span className="hero-stat-label">Crypto rental pass · coming soon</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              {/* Summary Calculation */}
-              <div className="sim-cost-summary">
-                <div className="cost-row">
-                  <span className="cost-label">Allocation:</span>
-                  <span className="cost-spec">{currentRate.name}</span>
-                </div>
-                <div className="cost-row">
-                  <span className="cost-label">Execution Speed:</span>
-                  <span className="cost-spec speed-spec">{currentRate.speed}</span>
-                </div>
-                <div className="cost-divider" />
-                <div className="cost-total-row">
-                  <div className="total-tokens">
-                    <span className="total-label">Estimated Cost</span>
-                    <span className="token-amount gradient-text">{totalTokens} CreditTokens</span>
+      {/* ============================ HOW IT WORKS ============================ */}
+      <section className="section how-section">
+        <div className="container">
+          <div className="section-header">
+            <span className="badge badge-outline">How it works</span>
+            <h2>Three steps. Zero footprint.</h2>
+            <p>
+              No onboarding funnel, no billing wall, no saved history. Just your key, a model and a
+              clean conversation.
+            </p>
+          </div>
+
+          <div className="grid-3 how-grid">
+            {HOW_STEPS.map((step) => (
+              <article key={step.num} className="card how-card">
+                <span className="how-num">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </article>
+            ))}
+          </div>
+
+          <div className="how-cta">
+            <button type="button" className="btn btn-lime" onClick={() => openChat()}>
+              Try the chat modal now →
+            </button>
+            <span className="how-cta-note">Takes about 10 seconds — you only need an API key.</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================ POPULAR MODELS ============================ */}
+      <section className="section models-preview-section">
+        <div className="container">
+          <div className="section-header-row">
+            <div>
+              <span className="badge badge-outline">Model catalog</span>
+              <h2>Popular models, one chat window.</h2>
+            </div>
+            <Link to="/models" className="btn btn-outline">
+              See all models
+            </Link>
+          </div>
+
+          <div className="grid-4 model-preview-grid">
+            {POPULAR_MODELS.map((item) => {
+              const provider = getProvider(item.providerId);
+              return (
+                <article key={item.model} className="card model-preview-card">
+                  <div className="model-preview-top">
+                    <span
+                      className="provider-mark"
+                      style={{ backgroundColor: provider?.accent, color: provider?.textOnAccent }}
+                    >
+                      {provider?.mark}
+                    </span>
+                    <span className="model-preview-provider">{provider?.name}</span>
                   </div>
-                  <div className="total-fiat">
-                    <span className="fiat-amount">~${totalUSD} USD</span>
-                  </div>
-                </div>
-              </div>
+                  <h3>{item.name}</h3>
+                  <p>{item.desc}</p>
+                  <span className="model-preview-tag">{item.tag}</span>
+                  <button
+                    type="button"
+                    className="model-preview-btn"
+                    onClick={() => openChat({ providerId: item.providerId })}
+                  >
+                    Chat with {item.name}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-              {/* Direct Rent Action Button */}
-              <button
-                onClick={handleStartRent}
-                className="btn btn-primary btn-lg full-width sim-submit-btn"
-                id="simulator-deploy-btn"
-              >
-                Deploy Instant Rental
+      {/* ============================ EPHEMERAL BY DESIGN (DARK) ============================ */}
+      <section className="ephemeral-section">
+        <div className="container ephemeral-grid">
+          <div className="ephemeral-copy">
+            <span className="badge badge-dark-lime">Private by architecture</span>
+            <h2>
+              Your keys and chats
+              <br />
+              never touch our servers.
+            </h2>
+            <p>
+              OpenRent AI is a pure client-side workspace. The API key you add stays in React state
+              for the lifetime of the tab, and each request travels directly from your browser to
+              the model provider you chose.
+            </p>
+            <ul className="ephemeral-list">
+              {HIGHLIGHTS.map((line) => (
+                <li key={line}>
+                  <span className="ephemeral-check" aria-hidden="true">✓</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <div className="ephemeral-actions">
+              <button type="button" className="btn btn-lime" onClick={() => openChat()}>
+                Launch chat
               </button>
+              <Link to="/security" className="btn btn-dark-outline">
+                Read the security model
+              </Link>
+            </div>
+          </div>
+
+          <div className="ephemeral-terminal" aria-hidden="true">
+            <div className="terminal-bar">
+              <div className="mock-dots">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span className="terminal-title">openrent — ephemeral session</span>
+            </div>
+            <div className="terminal-body">
+              <p><span className="t-prompt">$</span> openrent chat --provider=openai --model=gpt-4o-mini</p>
+              <p className="t-ok">[KEY]    loaded into memory · never persisted ✓</p>
+              <p className="t-info">[CHAT]   you: &quot;Summarize this spec…&quot; → 200 OK</p>
+              <p className="t-dim">[STATE]  2 messages in memory · 0 written to disk</p>
+              <p className="t-ok">[RESET]  modal closed → conversation cleared ✓</p>
+              <p className="t-accent">[SOON]   OpenRent hosted provider · coming soon</p>
+              <p className="t-prompt-line"><span className="t-prompt">$</span> <span className="terminal-cursor" /></p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. THREE-TIER SERVICE MATRIX */}
-      <section className="section services-preview-section">
+      {/* ============================ CRYPTO RENTAL ADVERTISEMENT ============================ */}
+      <section className="section crypto-section">
         <div className="container">
-          <div className="section-header">
-            <span className="badge badge-emerald">TASK CATALOG</span>
-            <h2>Tailored Workforce For Any Task</h2>
-            <p>From automated data extraction to full-stack decentralized architecture, select the exact capability you need.</p>
-          </div>
-
-          <div className="grid-3 services-cards-grid">
-            {/* Card 1: Basic Tasks */}
-            <div className="glass-card service-tier-card">
-              <div className="service-card-top">
-                <div className="service-icon-box basic-icon">⚡</div>
-                <span className="tier-tag">TIER 01</span>
-              </div>
-              <h3>Basic Tasks</h3>
-              <p className="tier-desc">Automated, repeatable micro-tasks executed with high throughput and instant turnaround.</p>
-              <div className="price-tag-row">
-                <span className="price-amount">$1.99</span>
-                <span className="price-unit">/ hr (5 CT)</span>
-              </div>
-              <ul className="tier-features-list">
-                <li><span>✓</span> Automated Data Entry & ETL</li>
-                <li><span>✓</span> Multi-target Web Scraping</li>
-                <li><span>✓</span> Content Cleansing & Normalization</li>
-                <li><span>✓</span> Real-time Price Monitoring</li>
-                <li><span>✓</span> Simple Bot Troubleshooting</li>
-              </ul>
-              <Link to="/services" className="btn btn-outline full-width">
-                View Basic Capabilities
-              </Link>
-            </div>
-
-            {/* Card 2: Intermediate Tasks (Featured) */}
-            <div className="glass-card service-tier-card featured-tier">
-              <div className="featured-ribbon">MOST POPULAR</div>
-              <div className="service-card-top">
-                <div className="service-icon-box intermediate-icon">🤖</div>
-                <span className="tier-tag">TIER 02</span>
-              </div>
-              <h3>Intermediate Tasks</h3>
-              <p className="tier-desc">Complex automation scripts, headless browser pipelines, and supervised workflow execution.</p>
-              <div className="price-tag-row">
-                <span className="price-amount">$4.99</span>
-                <span className="price-unit">/ hr (12 CT)</span>
-              </div>
-              <ul className="tier-features-list">
-                <li><span>✓</span> Puppeteer & Selenium Web Automation</li>
-                <li><span>✓</span> API Integrations & Webhook Hubs</li>
-                <li><span>✓</span> Machine Learning Inference Scripts</li>
-                <li><span>✓</span> Technical Report Generation</li>
-                <li><span>✓</span> Automated UI Test Suites</li>
-              </ul>
-              <Link to="/services" className="btn btn-primary full-width">
-                Deploy Intermediate Agent
-              </Link>
-            </div>
-
-            {/* Card 3: Advanced Tasks */}
-            <div className="glass-card service-tier-card">
-              <div className="service-card-top">
-                <div className="service-icon-box advanced-icon">🔮</div>
-                <span className="tier-tag">TIER 03</span>
-              </div>
-              <h3>Advanced Tasks</h3>
-              <p className="tier-desc">Expert-level system design, smart contract auditing, and autonomous multi-agent orchestration.</p>
-              <div className="price-tag-row">
-                <span className="price-amount">$9.99</span>
-                <span className="price-unit">/ hr (25 CT)</span>
-              </div>
-              <ul className="tier-features-list">
-                <li><span>✓</span> Hedera EVM Smart Contract Auditing</li>
-                <li><span>✓</span> Deep Learning Model Fine-Tuning</li>
-                <li><span>✓</span> Multi-Agent Distributed Swarms</li>
-                <li><span>✓</span> Full-Stack DevOps & Cloud Infra</li>
-                <li><span>✓</span> Custom Security Verification</li>
-              </ul>
-              <Link to="/services" className="btn btn-outline full-width">
-                View Advanced Solutions
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. HOW IT WORKS (PIPELINE) */}
-      <section className="section how-it-works-section">
-        <div className="container">
-          <div className="section-header">
-            <span className="badge badge-cyan">EXECUTION WORKFLOW</span>
-            <h2>Frictionless Decentralized Rental in 4 Steps</h2>
-            <p>Trustless execution powered by smart contract escrow and immutable Hedera consensus.</p>
-          </div>
-
-          <div className="grid-4 workflow-grid">
-            <div className="workflow-step-card glass-card">
-              <div className="step-badge">01</div>
-              <h4>Connect Wallet</h4>
-              <p>Link MetaMask to Hedera Testnet. No central KYC or traditional card authorizations needed.</p>
-            </div>
-
-            <div className="workflow-step-card glass-card">
-              <div className="step-badge">02</div>
-              <h4>Select Capacity</h4>
-              <p>Choose an AI Agent runtime or Human Specialist, define your mission objectives, and allocate hours.</p>
-            </div>
-
-            <div className="workflow-step-card glass-card">
-              <div className="step-badge">03</div>
-              <h4>Smart Escrow</h4>
-              <p>Deposit CreditTokens in the on-chain smart contract. Funds are released only as verified work finishes.</p>
-            </div>
-
-            <div className="workflow-step-card glass-card">
-              <div className="step-badge">04</div>
-              <h4>Inspect Proof</h4>
-              <p>Receive live logs, verifiable artifacts, and on-chain Hedera execution proofs in your client console.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. HEDERA HASHGRAPH & AUTOMATION SHOWCASE */}
-      <section className="section tech-showcase-section">
-        <div className="container">
-          <div className="tech-showcase-card glass-card">
-            <div className="tech-showcase-left">
-              <span className="badge badge-emerald">ENTERPRISE GRADE INFRASTRUCTURE</span>
-              <h2>Why OpenRent is Built on Hedera Hashgraph</h2>
+          <div className="crypto-ad-card">
+            <div className="crypto-ad-copy">
+              <span className="badge badge-ink">Advertisement · coming soon</span>
+              <h2>Rent AI models with crypto.</h2>
               <p>
-                Unlike legacy chains with fluctuating gas spikes, Hedera offers predictable sub-cent transaction costs, asynchronous Byzantine Fault Tolerant (aBFT) consensus, and micro-second finality.
+                No API key? Our <strong>Crypto Rental Pass</strong> will let you rent pooled access
+                to frontier models and settle in crypto. <strong>Hedera (HBAR)</strong> is a
+                supported payment option alongside Bitcoin, Ethereum, USDT and USDC.
               </p>
 
-              <div className="tech-perks-list">
-                <div className="perk-item">
-                  <div className="perk-bullet">⚡</div>
-                  <div>
-                    <h5>Sub-Second Finality</h5>
-                    <p>Transactions settle in under 2.5 seconds with 100% mathematical consensus certainty.</p>
-                  </div>
-                </div>
-
-                <div className="perk-item">
-                  <div className="perk-bullet">🛡️</div>
-                  <div>
-                    <h5>Immutable Proof of Execution</h5>
-                    <p>Every rented session, prompt hash, and deliverable state is logged on the Hedera consensus service.</p>
-                  </div>
-                </div>
-
-                <div className="perk-item">
-                  <div className="perk-bullet">🌱</div>
-                  <div>
-                    <h5>Carbon-Negative Compute</h5>
-                    <p>Hedera is the greenest public ledger, consuming less energy than a standard VISA swipe.</p>
-                  </div>
-                </div>
+              <div className="crypto-coins">
+                <span className="coin-chip coin-chip-hedera">
+                  <span className="coin-dot coin-dot-hedera" aria-hidden="true" />
+                  Hedera <strong>HBAR</strong>
+                </span>
+                <span className="coin-chip">Bitcoin BTC</span>
+                <span className="coin-chip">Ethereum ETH</span>
+                <span className="coin-chip">Tether USDT</span>
+                <span className="coin-chip">USD Coin USDC</span>
               </div>
 
-              <div className="tech-showcase-actions">
-                <Link to="/technology" className="btn btn-primary">
-                  Explore Architecture Specs
+              <div className="crypto-ad-actions">
+                <Link to="/pricing" className="btn btn-primary">
+                  Preview the crypto pass
                 </Link>
-                <Link to="/security" className="btn btn-secondary">
-                  Security Model
+                <Link to="/contact" className="btn btn-outline">
+                  Join the waitlist
                 </Link>
               </div>
+              <p className="crypto-ad-disclaimer">
+                Shown for preview only — crypto rental packages are not on sale yet and no payments
+                are collected.
+              </p>
             </div>
 
-            {/* Right: Interactive Terminal Preview */}
-            <div className="tech-terminal-wrapper">
-              <div className="terminal-header">
-                <div className="terminal-dots">
-                  <span className="term-dot dot-red" />
-                  <span className="term-dot dot-yellow" />
-                  <span className="term-dot dot-green" />
+            <div className="crypto-pass-visual" aria-hidden="true">
+              <div className="crypto-pass-card">
+                <div className="pass-top">
+                  <span className="pass-brand">OpenRent AI</span>
+                  <span className="pass-soon">Coming soon</span>
                 </div>
-                <span className="terminal-title">openrent-agent-node-04 // Hedera EVM</span>
+                <div className="pass-chip-row">
+                  <span className="pass-chip" />
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                    <path d="M6 8a8 8 0 0 1 12 0M8.5 11a4.5 4.5 0 0 1 7 0M12 14v.01" />
+                  </svg>
+                </div>
+                <div className="pass-name">Crypto Rental Pass</div>
+                <div className="pass-number">HBAR · BTC · ETH · USDT</div>
+                <div className="pass-bottom">
+                  <span>Rent AI models</span>
+                  <span>2026</span>
+                </div>
               </div>
-              <div className="terminal-body font-mono">
-                <p className="term-line"><span className="term-prompt">$</span> openrent deploy --agent=PuppeteerPro --chain=hedera_296</p>
-                <p className="term-line term-success">[OK] Initializing Hedera Provider via JSON-RPC: 0x128</p>
-                <p className="term-line term-dim">[INFO] Verifying CreditToken Allowance for contract 0xdB04e7...</p>
-                <p className="term-line term-success">[OK] Allowance Approved: 1,000 CT (Tx: 0x8f2a...7c9b)</p>
-                <p className="term-line term-info">[RUN] Spawning Headless Chromium Worker #084...</p>
-                <p className="term-line term-info">[RUN] Executing Automated Web Scraping Pipeline...</p>
-                <p className="term-line term-success">[DONE] 12,450 records extracted & sanitized</p>
-                <p className="term-line term-highlight">[PROVED] Consensus Hash: 0x3e490b0c46e43c08d39c7f8acf...</p>
-                <p className="term-line"><span className="term-cursor">_</span></p>
-              </div>
+              <span className="crypto-pass-glow" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. CALL TO ACTION BANNER */}
-      <section className="section cta-section">
+      {/* ============================ CTA ============================ */}
+      <section className="section landing-cta-section">
         <div className="container">
-          <div className="cta-card glass-card">
-            <div className="cta-content">
-              <h2>Ready to Deploy Autonomous Workforce on Hedera?</h2>
-              <p>Connect your Web3 wallet in seconds, test our faucet with 100 free CreditTokens, and launch your first AI agent or human specialist.</p>
-              <div className="cta-btn-group">
-                <Link to="/Demo" className="btn btn-primary btn-lg" id="cta-bottom-launch">
-                  Get Started Now 🚀
-                </Link>
-                <Link to="/pricing" className="btn btn-secondary btn-lg" id="cta-bottom-pricing">
-                  Compare Pricing Plans
-                </Link>
-              </div>
+          <div className="landing-cta">
+            <div>
+              <h2>Your next idea is one prompt away.</h2>
+              <p>Paste a key, pick a model, and start a conversation that leaves no trace.</p>
+            </div>
+            <div className="landing-cta-actions">
+              <button type="button" className="btn btn-lime btn-lg" onClick={() => openChat()}>
+                Open the chat modal
+              </button>
+              <Link to="/pricing" className="btn btn-dark-outline btn-lg">
+                See pricing
+              </Link>
             </div>
           </div>
         </div>

@@ -1,155 +1,190 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import HederaLogo from '../assets/hedera-logo.png';
+import { useChatModal } from '../lib/chatModalContext.js';
 import '../Styles/Technology.css';
 
+const FLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Key stays in memory',
+    desc: 'Your API key, provider and model choice are kept in React state inside the chat modal. No cookie, no localStorage, no sessionStorage.',
+    file: 'src/Components/ChatModal.jsx',
+  },
+  {
+    num: '02',
+    title: 'Adapter shapes the request',
+    desc: 'The AI client turns your conversation into the right format for the chosen provider — OpenAI-compatible, Anthropic Messages or Gemini generateContent.',
+    file: 'src/lib/aiClient.js',
+  },
+  {
+    num: '03',
+    title: 'Browser calls provider directly',
+    desc: 'Your browser sends an HTTPS request straight to the provider. The reply is rendered in the thread and held only until the modal closes.',
+    file: 'src/config/aiProviders.js',
+  },
+];
+
+const PILLARS = [
+  {
+    title: 'Provider registry',
+    tag: 'Extensible by design',
+    tagClass: 'badge-emerald',
+    desc: 'Every provider is a plain object: id, API dialect, base URL, default model, suggested models and an accent mark. Adding one is a single edit.',
+    points: [
+      'apiStyle drives the request adapter (openai, anthropic, gemini)',
+      'Custom endpoint preset covers any OpenAI-compatible API',
+      'A slot for the future OpenRent hosted provider is already reserved',
+      'Model lists are suggestions — any model ID can be typed in',
+    ],
+  },
+  {
+    title: 'Ephemeral state lifecycle',
+    tag: 'Nothing persisted',
+    tagClass: 'badge-cyan',
+    desc: 'Conversation state lives inside the modal component. When the modal closes or unmounts, the component tree — and every message in it — is discarded.',
+    points: [
+      'Closing the modal unmounts the thread and wipes messages',
+      '“New chat” clears the thread while keeping your session',
+      'In-flight requests are aborted with AbortController',
+      'No backend database or logging pipeline exists to store chats',
+    ],
+  },
+  {
+    title: 'Three API dialects, one UI',
+    tag: 'Protocol adapters',
+    tagClass: 'badge-indigo',
+    desc: 'Different providers speak different HTTP dialects. The client hides those differences behind a single sendChatMessage() call.',
+    points: [
+      'OpenAI-compatible: POST /chat/completions with Bearer auth',
+      'Anthropic: POST /v1/messages with x-api-key + browser header',
+      'Gemini: generateContent with alternating user / model turns',
+      'Friendly error messages for 401, 403, 404, 429 and network blocks',
+    ],
+  },
+  {
+    title: 'Static delivery',
+    tag: 'Zero server surface',
+    tagClass: 'badge-lime',
+    desc: 'OpenRent AI is a Vite + React single-page app served as static files. There is no OpenRent API, no auth service and no secret to leak.',
+    points: [
+      'Hosted as static files — no server runtime to patch',
+      'Provider requests are made from the browser on your behalf',
+      'The crypto rental pass is advertised ahead of any payment code',
+      'Extra providers plug into the same registry later',
+    ],
+  },
+];
+
+const CODE_SNIPPET = `// src/lib/aiClient.js — runs in your browser, not on our servers
+const response = await fetch(\`\${baseUrl}/chat/completions\`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: \`Bearer \${apiKey}\`,
+  },
+  body: JSON.stringify({ model, messages }),
+  signal, // aborted if the modal closes mid-request
+});
+
+const data = await response.json();
+const reply = data.choices[0].message.content;
+
+// The conversation lives in ChatModal state only.
+// Close the modal → component unmounts → messages are gone.`;
+
 export default function Technology() {
-  const techStack = [
-    {
-      title: 'Hedera Hashgraph EVM',
-      tag: 'CONSENSUS & SETTLEMENT',
-      tagClass: 'badge-emerald',
-      desc: 'Hedera uses the Hashgraph consensus algorithm (aBFT) offering 10,000+ TPS, 100% mathematical finality in < 2.5s, and micro-penny predictable fees.',
-      points: ['Chain ID: 0x128 (296)', 'aBFT Bank-Grade Security', 'Carbon Negative Compute', 'EVM Compatibility Layer'],
-    },
-    {
-      title: 'Solidity Smart Contracts',
-      tag: 'PROTOCOL LAYER',
-      tagClass: 'badge-cyan',
-      desc: 'Robust smart contract architecture enforcing decentralized user authentication, ERC-20 credit token escrow, and tamper-proof task registries.',
-      points: ['ERC-20 Token Standard', 'Non-reentrant Escrow', 'Event Emission for Real-Time Indexing', 'Granular Role-Based Access Control'],
-    },
-    {
-      title: 'Selenium & Puppeteer Cluster',
-      tag: 'EXECUTION WORKFORCE',
-      tagClass: 'badge-indigo',
-      desc: 'High-density containerized browser automation engines capable of headless navigation, multi-viewport rendering, and automated complex tasks.',
-      points: ['Dynamic SPA Crawling', 'Isolated Docker Sandboxes', 'Automated Session Recovery', 'Multi-Browser Parity'],
-    },
-    {
-      title: 'SHA-256 Cryptographic Auth',
-      tag: 'SECURITY & SOVEREIGNTY',
-      tagClass: 'badge-emerald',
-      desc: 'Zero-knowledge inspired credential pipeline. Passwords are never sent plaintext—they are hashed client-side with SHA-256 before on-chain registration.',
-      points: ['Client-Side Hashing', 'MetaMask Signature Validation', 'Immutable Address Binding', 'Session Integrity'],
-    },
-  ];
+  const { openChat } = useChatModal();
 
   return (
     <div className="tech-page-root">
       {/* Hero */}
       <section className="page-hero">
         <div className="container">
-          <span className="badge badge-emerald">ARCHITECTURE & STACK</span>
-          <h1>Decentralized Technology Foundation</h1>
+          <span className="badge badge-lime">Under the hood</span>
+          <h1>A thin client with nothing to leak.</h1>
           <p>
-            An in-depth look at the hybrid blockchain and automation pipeline powering OpenRent.
+            OpenRent AI is a static React app that connects your browser straight to the AI
+            provider you choose. Here is exactly how a message travels.
           </p>
         </div>
       </section>
 
-      {/* Hedera Banner */}
-      <section className="section hedera-feature-section">
+      {/* Request flow */}
+      <section className="section flow-section">
         <div className="container">
-          <div className="glass-card hedera-banner-card highlight">
-            <div className="hedera-banner-grid">
-              <div className="hedera-text-col">
-                <span className="badge badge-emerald">ANCHORED ON HEDERA</span>
-                <h2>Enterprise Public Distributed Ledger</h2>
-                <p>
-                  OpenRent leverages Hedera Hashgraph to avoid Ethereum gas volatility and Solana chain stalls. Hedera provides the reliability required for enterprise-grade autonomous agent settlement.
-                </p>
-                <div className="hedera-stats-row font-mono">
-                  <div className="h-stat">
-                    <span className="h-val">&lt; 2.5s</span>
-                    <span className="h-lbl">Finality</span>
-                  </div>
-                  <div className="h-stat">
-                    <span className="h-val">$0.0001</span>
-                    <span className="h-lbl">Tx Cost</span>
-                  </div>
-                  <div className="h-stat">
-                    <span className="h-val">10,000+</span>
-                    <span className="h-lbl">TPS</span>
-                  </div>
-                </div>
-              </div>
-              <div className="hedera-logo-col">
-                <img src={HederaLogo} alt="Hedera Hashgraph" className="hedera-brand-img animate-float" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tech Stack Breakdown */}
-      <section className="section tech-breakdown-section">
-        <div className="container">
-          <div className="section-header">
-            <span className="badge badge-cyan">STACK COMPONENTS</span>
-            <h2>Core Technological Pillars</h2>
-            <p>A layered architecture ensuring deterministic compute, verifiable settlement, and total isolation.</p>
-          </div>
-
-          <div className="grid-2 tech-pillars-grid">
-            {techStack.map((item, idx) => (
-              <div key={idx} className="glass-card tech-pillar-card">
-                <div className="pillar-header">
-                  <h3>{item.title}</h3>
-                  <span className={`badge ${item.tagClass}`}>{item.tag}</span>
-                </div>
-                <p className="pillar-desc">{item.desc}</p>
-                <div className="pillar-points-list">
-                  {item.points.map((pt, pIdx) => (
-                    <div key={pIdx} className="point-row">
-                      <span className="point-bullet">▹</span>
-                      <span>{pt}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          <div className="flow-grid">
+            {FLOW_STEPS.map((step) => (
+              <article key={step.num} className="card flow-step">
+                <span className="flow-num font-mono">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+                <code className="flow-file">{step.file}</code>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Interactive Code Architecture Snippet */}
-      <section className="section code-architecture-section">
+      {/* Pillars */}
+      <section className="section pillars-section">
         <div className="container">
-          <div className="glass-card code-arch-card">
-            <div className="code-arch-header">
-              <h4>Smart Contract Task Dispatch Flow</h4>
-              <span className="font-mono badge badge-emerald">Solidity 0.8.20</span>
+          <div className="section-header">
+            <span className="badge badge-outline">Architecture</span>
+            <h2>Four moving parts. No backend.</h2>
+            <p>
+              Everything that makes OpenRent AI work fits in a handful of readable modules — which
+              also means there is very little that can go wrong.
+            </p>
+          </div>
+
+          <div className="grid-2 tech-pillars-grid">
+            {PILLARS.map((pillar) => (
+              <article key={pillar.title} className="card tech-pillar">
+                <div className="pillar-head">
+                  <h3>{pillar.title}</h3>
+                  <span className={`badge ${pillar.tagClass}`}>{pillar.tag}</span>
+                </div>
+                <p className="pillar-desc">{pillar.desc}</p>
+                <ul className="pillar-points">
+                  {pillar.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Code */}
+      <section className="section code-section">
+        <div className="container">
+          <div className="code-card">
+            <div className="code-bar">
+              <div className="code-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span className="code-title font-mono">src/lib/aiClient.js</span>
+              <span className="badge badge-lime code-lang">Browser-side</span>
             </div>
             <pre className="code-block font-mono">
-{`// SPDX-License-Identifier: MIT
-contract OpenRentTaskRegistry {
-    // Escrow transfer of ERC20 CreditTokens
-    function executeRent(
-        string calldata missionName,
-        string calldata executorType,
-        uint256 durationHours,
-        string calldata metadataURI
-    ) external payable returns (uint256 taskId) {
-        uint256 requiredFee = durationHours * RATE_PER_HOUR;
-        creditToken.transferFrom(msg.sender, address(this), requiredFee);
-        
-        taskId = nextTaskId++;
-        tasks[taskId] = Task({
-            lotId: taskId,
-            name: missionName,
-            currentHandler: msg.sender,
-            manufacturer: executorType,
-            manufactureDate: block.timestamp,
-            currentOwner: msg.sender,
-            currentLocation: "Hedera-Sandbox-Node",
-            status: TaskStatus.Active,
-            metadataURI: metadataURI
-        });
-        emit TaskDispatched(taskId, msg.sender, requiredFee);
-    }
-}`}
+              <code>{CODE_SNIPPET}</code>
             </pre>
+          </div>
+          <p className="code-caption">
+            The only network call OpenRent AI makes on your behalf is the one you trigger from the
+            chat composer. See <Link to="/security">Security &amp; privacy</Link> for the limits of
+            a browser-only client.
+          </p>
+          <div className="btn-row">
+            <button type="button" className="btn btn-lime" onClick={() => openChat()}>
+              See it in action
+            </button>
+            <Link to="/models" className="btn btn-outline">
+              Browse supported models
+            </Link>
           </div>
         </div>
       </section>

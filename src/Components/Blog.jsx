@@ -1,64 +1,93 @@
 import React, { useState } from 'react';
 import '../Styles/Blog.css';
 
+const ARTICLES = [
+  {
+    id: 1,
+    title: 'Why we rebuilt OpenRent around your API key',
+    tag: 'Product',
+    date: 'Dec 12, 2026',
+    readTime: '6 min read',
+    author: 'Alex Vance',
+    snippet:
+      'We removed the wallet, the smart contracts and the sign-up wall. Here is what is left — and why a chat client should not need an account.',
+  },
+  {
+    id: 2,
+    title: 'Ephemeral by default: designing a chat that forgets you',
+    tag: 'Privacy',
+    date: 'Nov 28, 2026',
+    readTime: '5 min read',
+    author: 'Marcus Chen',
+    snippet:
+      'Every message in OpenRent AI lives in component state inside one modal. What happens on close, refresh and New chat — and why nothing touches a database.',
+  },
+  {
+    id: 3,
+    title: 'One modal, seven providers: notes from building aiClient.js',
+    tag: 'Engineering',
+    date: 'Nov 14, 2026',
+    readTime: '8 min read',
+    author: 'Dr. Elena Rostova',
+    snippet:
+      'OpenAI-compatible, Anthropic Messages and Gemini generateContent all speak different dialects. A single small client translates between them.',
+  },
+  {
+    id: 4,
+    title: 'Bring your own key: a practical guide to API key hygiene',
+    tag: 'Guides',
+    date: 'Oct 30, 2026',
+    readTime: '7 min read',
+    author: 'Marcus Chen',
+    snippet:
+      'Use restricted keys, set spend limits, never reuse a key across apps, and understand what a browser-only client can and cannot protect.',
+  },
+  {
+    id: 5,
+    title: 'Crypto Rental Pass: paying for pooled AI access with HBAR, BTC and stablecoins',
+    tag: 'Crypto & Payments',
+    date: 'Oct 16, 2026',
+    readTime: '6 min read',
+    author: 'Alex Vance',
+    snippet:
+      'The pass is not on sale yet. Here is the design we are exploring, why Hedera (HBAR) is a supported payment option, and what ships before any payment is collected.',
+  },
+  {
+    id: 6,
+    title: 'Prompting frontier models without overpaying',
+    tag: 'Guides',
+    date: 'Sep 25, 2026',
+    readTime: '5 min read',
+    author: 'Sarah Jenkins',
+    snippet:
+      'When to reach for a mini model, when to pay for reasoning, and how to compare real cost per finished task instead of price per million tokens.',
+  },
+];
+
+const TAGS = ['all', 'Product', 'Privacy', 'Engineering', 'Guides', 'Crypto & Payments'];
+
+const TAG_CLASS = {
+  Product: 'badge-lime',
+  Privacy: 'badge-cyan',
+  Engineering: 'badge-indigo',
+  Guides: 'badge-emerald',
+  'Crypto & Payments': 'badge-amber',
+};
+
 export default function Blog() {
   const [selectedTag, setSelectedTag] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const articles = [
-    {
-      id: 1,
-      title: 'Settling Multi-Agent Autonomous Swarms on Hedera Hashgraph EVM',
-      tag: 'Hedera Ecosystem',
-      date: 'May 12, 2025',
-      readTime: '6 min read',
-      snippet: 'How sub-second consensus finality and predictable micro-cent fees unlock continuous agent-to-agent task delegation without gas fee spikes.',
-      author: 'Alex Vance',
-    },
-    {
-      id: 2,
-      title: 'Headless Browser Automation: Overcoming Modern Anti-Bot Defenses at Scale',
-      tag: 'Automation & Scraping',
-      date: 'Apr 28, 2025',
-      readTime: '8 min read',
-      snippet: 'Best practices for managing high-concurrency Puppeteer and Selenium clusters with dynamic proxy rotation and sandboxed execution profiles.',
-      author: 'Dr. Elena Rostova',
-    },
-    {
-      id: 3,
-      title: 'Decentralized Identity & Zero-Knowledge Credential Pipelines for AI Agents',
-      tag: 'Web3 Security',
-      date: 'Apr 14, 2025',
-      readTime: '5 min read',
-      snippet: 'Combining client-side SHA-256 hashing with cryptographic wallet signatures to preserve agent autonomy while preventing credential leakage.',
-      author: 'Marcus Chen',
-    },
-    {
-      id: 4,
-      title: 'The Tokenomics of CreditToken (ERC-20): Non-Custodial Smart Escrow Explained',
-      tag: 'Hedera Ecosystem',
-      date: 'Mar 30, 2025',
-      readTime: '4 min read',
-      snippet: 'A deep dive into how OpenRent locks and streams utility tokens based on verified milestones, returning unspent funds automatically.',
-      author: 'Alex Vance',
-    },
-    {
-      id: 5,
-      title: 'Benchmarking Autonomous AI Agent Tool-Use on Real-World Enterprise Workflows',
-      tag: 'Autonomous AI',
-      date: 'Mar 15, 2025',
-      readTime: '10 min read',
-      snippet: 'Evaluating accuracy, latency, and cost-efficiency when assigning complex data engineering and reconciliation tasks to autonomous agent workers.',
-      author: 'Sarah Jenkins',
-    },
-  ];
+  const query = searchQuery.trim().toLowerCase();
 
-  const tags = ['all', 'Hedera Ecosystem', 'Automation & Scraping', 'Web3 Security', 'Autonomous AI'];
-
-  const filteredArticles = articles.filter((art) => {
-    const matchesTag = selectedTag === 'all' || art.tag === selectedTag;
-    const matchesSearch = art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          art.snippet.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredArticles = ARTICLES.filter((article) => {
+    const matchesTag = selectedTag === 'all' || article.tag === selectedTag;
+    const matchesSearch =
+      !query ||
+      article.title.toLowerCase().includes(query) ||
+      article.snippet.toLowerCase().includes(query) ||
+      article.author.toLowerCase().includes(query) ||
+      article.tag.toLowerCase().includes(query);
     return matchesTag && matchesSearch;
   });
 
@@ -67,57 +96,81 @@ export default function Blog() {
       {/* Hero */}
       <section className="page-hero">
         <div className="container">
-          <span className="badge badge-emerald">RESEARCH & INSIGHTS</span>
-          <h1>OpenRent Engineering Blog</h1>
+          <span className="badge badge-lime">Journal</span>
+          <h1>Notes on renting AI in the open</h1>
           <p>
-            Technical articles, architectural deep-dives, and updates on autonomous workforce development and Hedera settlement.
+            Product updates, privacy deep-dives and practical guides on using frontier models
+            without subscriptions or stored history.
           </p>
 
-          {/* Search Bar */}
-          <div className="blog-search-wrapper">
+          <div className="blog-search-wrap">
+            <label htmlFor="blog-search" className="sr-only">
+              Search articles
+            </label>
             <input
-              type="text"
-              placeholder="Search research papers and articles..."
+              id="blog-search"
+              type="search"
+              placeholder="Search articles, topics or authors…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-input blog-search-input"
             />
           </div>
 
-          {/* Tag Filter */}
-          <div className="blog-tags-row">
-            {tags.map((tag) => (
+          <div className="blog-tags-row" role="group" aria-label="Filter articles by topic">
+            {TAGS.map((tag) => (
               <button
                 key={tag}
+                type="button"
                 className={`tag-btn ${selectedTag === tag ? 'active' : ''}`}
                 onClick={() => setSelectedTag(tag)}
+                aria-pressed={selectedTag === tag}
               >
-                {tag === 'all' ? 'All Articles' : tag}
+                {tag === 'all' ? 'All articles' : tag}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Articles Grid */}
+      {/* Articles */}
       <section className="section blog-grid-section">
         <div className="container">
-          <div className="grid-3 blog-cards-grid">
-            {filteredArticles.map((article) => (
-              <div key={article.id} className="glass-card blog-card">
-                <div className="blog-card-meta">
-                  <span className="badge badge-emerald font-mono">{article.tag}</span>
-                  <span className="blog-readtime">{article.readTime}</span>
-                </div>
-                <h3 className="blog-title">{article.title}</h3>
-                <p className="blog-snippet">{article.snippet}</p>
-                <div className="blog-card-footer">
-                  <span className="blog-author">By {article.author}</span>
-                  <span className="blog-date font-mono">{article.date}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          {filteredArticles.length === 0 ? (
+            <div className="card blog-empty">
+              <h3>No articles match that search</h3>
+              <p>Try a different keyword or clear the topic filter.</p>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedTag('all');
+                }}
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid-3 blog-cards-grid">
+              {filteredArticles.map((article) => (
+                <article key={article.id} className="card blog-card">
+                  <div className="blog-meta">
+                    <span className={`badge ${TAG_CLASS[article.tag] || 'badge-outline'}`}>
+                      {article.tag}
+                    </span>
+                    <span className="blog-readtime font-mono">{article.readTime}</span>
+                  </div>
+                  <h2 className="blog-title">{article.title}</h2>
+                  <p className="blog-snippet">{article.snippet}</p>
+                  <div className="blog-footer">
+                    <span className="blog-author">By {article.author}</span>
+                    <span className="blog-date font-mono">{article.date}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

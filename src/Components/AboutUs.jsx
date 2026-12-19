@@ -1,140 +1,214 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useChatModal } from '../lib/chatModalContext.js';
 import '../Styles/AboutUs.css';
 
+const STATS = [
+  { value: '0', label: 'Accounts to create' },
+  { value: '0', label: 'Messages stored anywhere' },
+  { value: '7', label: 'Provider presets in one modal' },
+  { value: '1', label: 'Chat window that forgets you' },
+];
+
+const VALUES = [
+  {
+    icon: '↺',
+    title: 'Ephemeral by default',
+    desc: 'Conversations belong to the moment. We design every feature so that closing the tab leaves nothing behind — no history to leak, sell or subpoena.',
+  },
+  {
+    icon: '🔑',
+    title: 'Bring your own key',
+    desc: 'You should not have to buy another subscription to talk to a model you already pay for. OpenRent AI works with the provider accounts you already own.',
+  },
+  {
+    icon: '{}',
+    title: 'Open by design',
+    desc: 'Providers are plain objects in a registry. Adding a model, an endpoint or our own future hosted provider is a small, readable change — not a platform migration.',
+  },
+  {
+    icon: '◈',
+    title: 'Honest monetisation',
+    desc: 'Our paid Crypto Rental Pass is advertised ahead of launch and clearly labelled as a preview. No dark patterns, no fake checkout, no wallet prompts before it exists.',
+  },
+];
+
+const ROADMAP = [
+  {
+    when: 'Now · live',
+    title: 'Ephemeral BYOK chat',
+    desc: 'The OpenRent AI chat modal is live with OpenAI, Anthropic, Google, Groq, Mistral, OpenRouter and custom OpenAI-compatible endpoints.',
+    live: true,
+  },
+  {
+    when: 'Next',
+    title: 'OpenRent hosted provider',
+    desc: 'Our own gateway so you can chat without a third-party API key. It plugs into the same modal and provider registry as every other provider.',
+    live: false,
+  },
+  {
+    when: 'Next',
+    title: 'Crypto Rental Pass',
+    desc: 'Rent pooled access to frontier models and settle in crypto, with Hedera (HBAR) as a supported payment option alongside BTC, ETH, USDT and USDC.',
+    live: false,
+  },
+  {
+    when: 'Later',
+    title: 'Teams & private gateways',
+    desc: 'Shared spend caps, organisation policies and private hosted endpoints — still ephemeral for every individual conversation by default.',
+    live: false,
+  },
+];
+
+const TEAM = [
+  {
+    name: 'Alex Vance',
+    role: 'Founder & Product Lead',
+    bio: 'Product engineer who spent years building developer tools and billing systems before deciding AI chat needed fewer accounts, not more.',
+  },
+  {
+    name: 'Dr. Elena Rostova',
+    role: 'Head of AI Platform',
+    bio: 'PhD in computer science focused on model evaluation, provider interoperability and keeping prompt pipelines fast and boring.',
+  },
+  {
+    name: 'Marcus Chen',
+    role: 'Security & Privacy Engineer',
+    bio: 'Application-security specialist who threat-models browser-side secrets, content security policy and payment flows before they ship.',
+  },
+  {
+    name: 'Sarah Jenkins',
+    role: 'Developer Experience',
+    bio: 'Technical writer and developer advocate making sure adding a provider or reading the code takes minutes, not a support ticket.',
+  },
+];
+
 export default function AboutUs() {
-  const values = [
-    {
-      icon: '🌐',
-      title: 'Decentralized Sovereignty',
-      desc: 'We eliminate gatekeepers and centralized platforms, placing complete custody of funds and identities into cryptographic smart contracts on Hedera.',
-    },
-    {
-      icon: '⚡',
-      title: 'Verifiable AI Execution',
-      desc: 'Every compute session and autonomous task produces a deterministic cryptographic audit trail, ensuring provable outputs with sub-second finality.',
-    },
-    {
-      icon: '🤝',
-      title: 'Borderless Talent Marketplace',
-      desc: 'Connecting global engineers and autonomous software agents with teams worldwide without geographic friction or traditional payment delays.',
-    },
-    {
-      icon: '🌱',
-      title: 'Sustainable Infrastructure',
-      desc: 'Anchored on Hedera Hashgraph, the greenest carbon-negative public ledger, making large-scale AI compute environmentally responsible.',
-    },
-  ];
-
-  const team = [
-    {
-      name: 'Alex Vance',
-      role: 'Lead Blockchain Architect',
-      badge: 'Hedera & Solidity',
-      bio: 'Former distributed systems researcher with 8+ years building EVM protocols and consensus mechanisms.',
-    },
-    {
-      name: 'Dr. Elena Rostova',
-      role: 'Head of Autonomous Systems',
-      badge: 'AI & Multi-Agent Swarms',
-      bio: 'PhD in Computer Science specializing in reinforcement learning, tool-use agents, and headless browser automation.',
-    },
-    {
-      name: 'Marcus Chen',
-      role: 'Chief Security Officer',
-      badge: 'Smart Contract Auditing',
-      bio: 'Specialist in formal verification, reentrancy analysis, and cryptographic authentication schemes.',
-    },
-    {
-      name: 'Sarah Jenkins',
-      role: 'Head of Developer Experience',
-      badge: 'Ecosystem & APIs',
-      bio: 'Passionate about Web3 developer tooling, frictionless SDKs, and open-source automation libraries.',
-    },
-  ];
-
-  const milestones = [
-    { year: 'Q1 2025', title: 'Protocol Genesis', desc: 'Conception of decentralized workforce rental model settled via Hedera EVM.' },
-    { year: 'Q2 2025', title: 'Smart Escrow Deployment', desc: 'Launch of CreditToken (ERC-20) and non-custodial task registry contracts on Hedera Testnet.' },
-    { year: 'Q3 2025', title: 'Headless Agent Cluster', desc: 'Integration of Puppeteer & Selenium worker nodes with sub-60s sandbox provisioning.' },
-    { year: 'Q4 2025', title: 'Mainnet Transition', desc: 'Scaling compute capacity to 500+ concurrent autonomous agent workers globally.' },
-  ];
+  const { openChat } = useChatModal();
 
   return (
     <div className="about-page-root">
       {/* Hero */}
       <section className="page-hero">
         <div className="container">
-          <span className="badge badge-emerald">OUR PURPOSE & MISSION</span>
-          <h1>Democratizing Autonomous & Human Workforce</h1>
+          <span className="badge badge-lime">About OpenRent AI</span>
+          <h1>Renting AI should feel like opening a tab, not signing a contract.</h1>
           <p>
-            OpenRent bridges cutting-edge AI reasoning swarms with verified human engineers, creating the first truly decentralized workforce exchange.
+            OpenRent AI is a small, independent team rebuilding how people access frontier AI
+            models: one clean modal, your own key, and conversations that end when you close the
+            window.
           </p>
         </div>
       </section>
 
-      {/* Core Values */}
+      {/* Story + stats */}
+      <section className="section about-story-section">
+        <div className="container">
+          <div className="about-story">
+            <div className="about-story-copy">
+              <span className="badge badge-outline">Why we exist</span>
+              <h2>The chat window should not own your history.</h2>
+              <p>
+                OpenRent started as an experiment in renting AI and human capacity on-chain. As we
+                built it we noticed something simpler: people did not want another account, another
+                wallet or another subscription — they wanted to talk to the best model for the job
+                and move on.
+              </p>
+              <p>
+                So we stripped it back. OpenRent AI now does one thing well: it opens a chat modal,
+                uses the API key you already have, and forgets the conversation when you close it.
+                The crypto rental pass we are building next extends the same idea to people who
+                would rather pay in crypto than manage API keys.
+              </p>
+              <div className="about-story-actions">
+                <button type="button" className="btn btn-lime" onClick={() => openChat()}>
+                  Try the chat modal
+                </button>
+                <Link to="/contact" className="btn btn-outline">
+                  Get in touch
+                </Link>
+              </div>
+            </div>
+
+            <div className="about-stats">
+              {STATS.map((stat) => (
+                <div key={stat.label} className="card about-stat">
+                  <span className="about-stat-value font-mono">{stat.value}</span>
+                  <span className="about-stat-label">{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Values */}
       <section className="section values-section">
         <div className="container">
           <div className="section-header">
-            <span className="badge badge-cyan">GUIDING PRINCIPLES</span>
-            <h2>What Drives OpenRent</h2>
-            <p>Our core pillars shaping the future of autonomous software execution.</p>
+            <span className="badge badge-outline">Guiding principles</span>
+            <h2>What we optimise for</h2>
+            <p>Four rules that shape every product decision we make.</p>
           </div>
 
-          <div className="grid-2 values-grid">
-            {values.map((v, i) => (
-              <div key={i} className="glass-card value-card">
-                <div className="value-icon-box">{v.icon}</div>
-                <h3>{v.title}</h3>
-                <p>{v.desc}</p>
-              </div>
+          <div className="grid-4 values-grid">
+            {VALUES.map((value) => (
+              <article key={value.title} className="card value-card">
+                <span className="value-icon" aria-hidden="true">
+                  {value.icon}
+                </span>
+                <h3>{value.title}</h3>
+                <p>{value.desc}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Roadmap / Milestones */}
+      {/* Roadmap */}
       <section className="section roadmap-section">
         <div className="container">
           <div className="section-header">
-            <span className="badge badge-indigo">JOURNEY & MILESTONES</span>
-            <h2>Protocol Evolution</h2>
-            <p>From initial proof-of-concept to a decentralized global execution network.</p>
+            <span className="badge badge-outline">Roadmap</span>
+            <h2>Where OpenRent AI is going</h2>
+            <p>Shipped today, next on the bench, and later — clearly separated.</p>
           </div>
 
-          <div className="timeline-container">
-            {milestones.map((m, idx) => (
-              <div key={idx} className="timeline-node glass-card">
-                <span className="timeline-year font-mono">{m.year}</span>
-                <h4>{m.title}</h4>
-                <p>{m.desc}</p>
-              </div>
+          <div className="grid-4 roadmap-grid">
+            {ROADMAP.map((item) => (
+              <article key={item.title} className={`card roadmap-card ${item.live ? 'is-live' : ''}`}>
+                <span className="roadmap-when font-mono">{item.when}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Team Section */}
+      {/* Team */}
       <section className="section team-section">
         <div className="container">
           <div className="section-header">
-            <span className="badge badge-emerald">LEADERSHIP & RESEARCH</span>
-            <h2>Meet the Core Contributors</h2>
-            <p>Engineers, researchers, and cryptographers building next-generation workforce protocols.</p>
+            <span className="badge badge-outline">The team</span>
+            <h2>Small team, small surface area</h2>
+            <p>Four people who believe the best AI product is the one that gets out of your way.</p>
           </div>
 
           <div className="grid-4 team-grid">
-            {team.map((member, idx) => (
-              <div key={idx} className="glass-card team-card">
-                <div className="team-avatar-box">
-                  <span className="team-avatar-symbol">{member.name.charAt(0)}</span>
-                </div>
-                <h4>{member.name}</h4>
+            {TEAM.map((member) => (
+              <article key={member.name} className="card team-card">
+                <span className="team-avatar" aria-hidden="true">
+                  {member.name
+                    .split(' ')
+                    .map((part) => part[0])
+                    .slice(0, 2)
+                    .join('')}
+                </span>
+                <h3>{member.name}</h3>
                 <span className="team-role">{member.role}</span>
-                <span className="badge badge-cyan team-badge font-mono">{member.badge}</span>
-                <p className="team-bio">{member.bio}</p>
-              </div>
+                <p>{member.bio}</p>
+              </article>
             ))}
           </div>
         </div>

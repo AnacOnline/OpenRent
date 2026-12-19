@@ -1,100 +1,148 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useChatModal } from '../lib/chatModalContext.js';
 import '../Styles/Security.css';
 
-export default function Security() {
-  const securityPillars = [
-    {
-      icon: '🔐',
-      title: 'Client-Side Cryptographic Hashing',
-      desc: 'User credentials undergo SHA-256 cryptographic hashing in the browser before any smart contract interaction, guaranteeing passwords are never transmitted or stored in plaintext on-chain.',
-    },
-    {
-      icon: '🛡️',
-      title: 'Smart Contract Non-Reentrancy',
-      desc: 'Our Solidity escrow and registry contracts implement industry-standard OpenZeppelin guards, strictly preventing reentrancy attacks, front-running, and unauthorized token transfers.',
-    },
-    {
-      icon: '📦',
-      title: 'Ephemeral Sandbox Isolation',
-      desc: 'Each automated Selenium or Puppeteer execution node runs in an isolated container with memory caps, ephemeral disk wiping upon task completion, and zero persistent storage of confidential payload data.',
-    },
-    {
-      icon: '🌐',
-      title: 'Hedera aBFT Consensus Security',
-      desc: 'Settlement is protected by asynchronous Byzantine Fault Tolerance (aBFT), the gold standard in distributed ledger security, mathematically immune to DDoS attacks and chain re-organizations.',
-    },
-  ];
+const PILLARS = [
+  {
+    icon: '🔑',
+    title: 'Keys live in memory only',
+    desc: 'Your API key is held in React state inside the chat modal and sent only to the provider you selected. It is never written to cookies, localStorage or sessionStorage — refresh or close the tab and it is gone.',
+  },
+  {
+    icon: '↺',
+    title: 'Conversations reset on close',
+    desc: 'Messages exist only in the chat modal component’s state. Closing the window unmounts the component and wipes the thread; “New chat” clears it immediately. There is no OpenRent database that could store them.',
+  },
+  {
+    icon: '⇄',
+    title: 'No OpenRent backend',
+    desc: 'OpenRent AI is a static site built with React and Vite. Chat requests travel directly from your browser to your provider over HTTPS — they never pass through an OpenRent server, so there is nothing for us to log or leak.',
+  },
+  {
+    icon: '🛡',
+    title: 'Straight to the provider',
+    desc: 'Each request goes over TLS to the endpoint of the provider you chose — OpenAI, Anthropic, Google, Groq, Mistral, OpenRouter or a custom URL you enter. No proxies, no middleboxes, no hidden hops.',
+  },
+];
 
-  const auditChecklist = [
-    { name: 'UserAuth Smart Contract', status: 'Audited & Verified', hash: '0xdbc22b...91651' },
-    { name: 'CreditToken (ERC-20)', status: 'Audited & Verified', hash: '0x42a050...3d69c' },
-    { name: 'LotTracker Task Registry', status: 'Audited & Verified', hash: '0xdB04e7...b9449' },
-    { name: 'Ephemeral Container Runtime', status: 'Penetration Tested', hash: 'Docker/K8s Sandbox' },
-  ];
+const LIMITS = [
+  {
+    kind: 'tip',
+    text: 'Use restricted or spend-limited API keys — most providers let you cap usage per key. That limits the blast radius if a key is ever exposed.',
+  },
+  {
+    kind: 'note',
+    text: 'While you are chatting, your key is present in this tab’s memory. Avoid using shared or public computers for keys you care about.',
+  },
+  {
+    kind: 'note',
+    text: 'Requests go directly to your provider, so their logging, retention and usage policies apply to prompts you send them.',
+  },
+  {
+    kind: 'check',
+    text: 'OpenRent AI never asks you to connect a wallet, share a seed phrase or send crypto. The Crypto Rental Pass is an advertisement preview only.',
+  },
+  {
+    kind: 'check',
+    text: 'No analytics scripts, advertising pixels or third-party trackers are loaded on this site.',
+  },
+];
+
+const NEVER = [
+  { label: 'localStorage keys', value: '0' },
+  { label: 'Cookies set by us', value: '0' },
+  { label: 'Analytics scripts', value: '0' },
+  { label: 'Wallet prompts', value: '0' },
+];
+
+export default function Security() {
+  const { openChat } = useChatModal();
 
   return (
     <div className="security-page-root">
       {/* Hero */}
       <section className="page-hero">
         <div className="container">
-          <span className="badge badge-emerald">ZERO-TRUST ARCHITECTURE</span>
-          <h1>Protocol Security & Verification</h1>
+          <span className="badge badge-lime">Security &amp; privacy</span>
+          <h1>Your key. Your browser. Your business.</h1>
           <p>
-            How OpenRent protects user autonomy, confidential task data, and cryptographic token escrow on Hedera Hashgraph.
+            OpenRent AI is a static chat client, so there is very little that could go wrong. Here
+            is exactly what stays on your device — and where the honest limits are.
           </p>
         </div>
       </section>
 
-      {/* Security Pillars */}
+      {/* Pillars */}
       <section className="section security-pillars-section">
         <div className="container">
           <div className="grid-2 security-grid">
-            {securityPillars.map((pillar, idx) => (
-              <div key={idx} className="glass-card security-pillar-card">
-                <div className="pillar-icon-box">{pillar.icon}</div>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.desc}</p>
-              </div>
+            {PILLARS.map((pillar) => (
+              <article key={pillar.title} className="card security-pillar">
+                <span className="security-icon" aria-hidden="true">
+                  {pillar.icon}
+                </span>
+                <div>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.desc}</p>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contract & Verification Table */}
-      <section className="section audit-section">
+      {/* Limits */}
+      <section className="section security-limits-section">
+        <div className="container">
+          <div className="security-limits-card">
+            <div className="limits-copy">
+              <span className="badge badge-amber">Good to know</span>
+              <h2>What a browser-only client can — and cannot — protect.</h2>
+              <p>
+                Being static is a security feature, not magic. We would rather spell out the
+                boundary than hide it in a footnote.
+              </p>
+              <div className="limits-actions">
+                <button type="button" className="btn btn-lime" onClick={() => openChat()}>
+                  Launch ephemeral chat
+                </button>
+                <Link to="/privacy" className="btn btn-dark-outline">
+                  Privacy policy
+                </Link>
+              </div>
+            </div>
+
+            <ul className="limits-list">
+              {LIMITS.map((item) => (
+                <li key={item.text} className={`limit-item is-${item.kind}`}>
+                  <span className="limit-mark" aria-hidden="true">
+                    {item.kind === 'note' ? '!' : '✓'}
+                  </span>
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Never */}
+      <section className="section security-never-section">
         <div className="container">
           <div className="section-header">
-            <span className="badge badge-cyan">ON-CHAIN INTEGRITY</span>
-            <h2>Smart Contract Verification Status</h2>
-            <p>Publicly inspectable verified contracts deployed on the Hedera Testnet EVM.</p>
+            <span className="badge badge-outline">By the numbers</span>
+            <h2>What this site never collects</h2>
+            <p>No trackers, no wallet prompts, no stored history — by construction.</p>
           </div>
 
-          <div className="glass-card audit-table-card">
-            <div className="table-responsive">
-              <table className="audit-table font-mono">
-                <thead>
-                  <tr>
-                    <th>Contract / Component</th>
-                    <th>Audit Status</th>
-                    <th>EVM Address / Target</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {auditChecklist.map((item, i) => (
-                    <tr key={i}>
-                      <td><strong>{item.name}</strong></td>
-                      <td><span className="badge badge-emerald font-mono">✓ {item.status}</span></td>
-                      <td>
-                        <a href="https://hashscan.io/testnet" target="_blank" rel="noreferrer" className="contract-hash-link">
-                          {item.hash} ↗
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div className="never-grid">
+            {NEVER.map((item) => (
+              <div key={item.label} className="card never-item">
+                <span className="never-value font-mono">{item.value}</span>
+                <span className="never-label">{item.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

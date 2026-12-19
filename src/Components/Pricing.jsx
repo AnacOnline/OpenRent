@@ -1,160 +1,281 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useChatModal } from '../lib/chatModalContext.js';
 import '../Styles/Pricing.css';
 
-export default function Pricing() {
-  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' or 'annual'
-  const [openFaq, setOpenFaq] = useState(null);
+const FAQS = [
+  {
+    q: 'Is OpenRent AI really free to use?',
+    a: 'Yes. The chat client is free. With Bring Your Own Key you pay your AI provider directly at their standard rates — OpenRent does not add a markup and never sees your key or your messages. The Crypto Rental Pass is our planned paid option for people who do not want to manage API keys.',
+  },
+  {
+    q: 'What happens to my conversations when I close the modal?',
+    a: 'They are discarded. Messages live in React state inside the chat modal only — there is no localStorage, no cookie and no OpenRent server. Closing the modal, pressing “New chat” or refreshing the tab clears the thread.',
+  },
+  {
+    q: 'Is the Crypto Rental Pass available now?',
+    a: 'No. It is shown for advertising preview only — no payments are collected and the site never asks you to connect a wallet. When it launches, Hedera (HBAR) will be a supported payment option alongside Bitcoin, Ethereum, USDT and USDC.',
+  },
+  {
+    q: 'How will the Crypto Rental Pass work?',
+    a: 'The planned pass gives you pooled access to frontier models without your own API key: pick a pass duration, pay in crypto, and chat in the same ephemeral modal. Conversations still reset every time you close the window. Prices shown here are indicative previews.',
+  },
+  {
+    q: 'Can I use local or self-hosted models?',
+    a: 'Yes. Choose the “Custom endpoint” provider in the chat modal and enter any OpenAI-compatible base URL — Ollama, LM Studio, vLLM, LiteLLM, Together, Fireworks or your own gateway — plus the model name and an API key if your endpoint needs one.',
+  },
+  {
+    q: 'What is the OpenRent hosted provider?',
+    a: 'It is our own upcoming hosted gateway so you can chat without a third-party API key. It is on the roadmap and will plug into the same chat modal and provider registry as every other provider. Join the waitlist through the contact page to hear when it opens.',
+  },
+];
 
-  const toggleFaq = (idx) => {
-    setOpenFaq(openFaq === idx ? null : idx);
-  };
+export default function Pricing() {
+  const [billingCycle, setBillingCycle] = useState('monthly');
+  const [openFaq, setOpenFaq] = useState(0);
+  const { openChat } = useChatModal();
 
   const isAnnual = billingCycle === 'annual';
-
-  const faqs = [
-    {
-      q: 'What is a CreditToken (CT) and how does it work?',
-      a: 'CreditToken is an ERC-20 compatible utility token deployed on the Hedera Testnet EVM. You can acquire tokens via our on-chain faucet or by swapping on DEXes to fund your autonomous agent runs and specialist rentals.',
-    },
-    {
-      q: 'How does the Pay-As-You-Go escrow settlement work?',
-      a: 'When launching a mission, CreditTokens are temporarily locked in the smart contract escrow. As the agent completes milestones and submits execution proofs, tokens are settled on-chain. Unused compute hours are automatically returned.',
-    },
-    {
-      q: 'Can I cancel an active agent rental session?',
-      a: 'Yes, you can pause or terminate an active container instance directly from your Client Dashboard. Any remaining unspent escrowed balance is credited immediately back to your address.',
-    },
-    {
-      q: 'Is there a free trial or testnet faucet?',
-      a: 'Yes! Every new wallet registered via our Web3 onboarding portal receives 100 complimentary test CreditTokens to test agent deployments without any upfront cost.',
-    },
-  ];
+  const passPrice = isAnnual ? '$19' : '$24';
 
   return (
     <div className="pricing-page-root">
       {/* Hero */}
       <section className="page-hero">
         <div className="container">
-          <span className="badge badge-emerald">TRANSPARENT VALUE</span>
-          <h1>Predictable Decentralized Pricing</h1>
+          <span className="badge badge-lime">Pricing</span>
+          <h1>Free client. Bring your key. Crypto pass coming soon.</h1>
           <p>
-            Choose between flexible Pay-As-You-Go CreditToken micro-billing or dedicated monthly compute capacity.
+            OpenRent AI costs nothing to use with your own API key. Our planned Crypto Rental Pass
+            — advertised here ahead of launch — will rent pooled model access in crypto.
           </p>
 
-          {/* Billing Cycle Toggle */}
-          <div className="billing-toggle-container">
+          <div className="pricing-toggle" role="group" aria-label="Crypto Rental Pass billing period">
             <button
-              className={`billing-btn ${!isAnnual ? 'active' : ''}`}
+              type="button"
+              className={`toggle-btn ${!isAnnual ? 'active' : ''}`}
               onClick={() => setBillingCycle('monthly')}
+              aria-pressed={!isAnnual}
             >
-              Monthly Billing
+              Monthly
             </button>
             <button
-              className={`billing-btn ${isAnnual ? 'active' : ''}`}
+              type="button"
+              className={`toggle-btn ${isAnnual ? 'active' : ''}`}
               onClick={() => setBillingCycle('annual')}
+              aria-pressed={isAnnual}
             >
-              Annual Billing <span className="discount-pill">Save 20%</span>
+              Annual <span className="discount-pill">save ~20%</span>
             </button>
           </div>
+          <p className="pricing-toggle-note">
+            Toggle applies to the Crypto Rental Pass preview pricing only. BYOK is always $0.
+          </p>
         </div>
       </section>
 
-      {/* Pricing Cards Grid */}
+      {/* Plans */}
       <section className="section pricing-cards-section">
         <div className="container">
           <div className="grid-3 pricing-plans-grid">
-            {/* Plan 1: Starter / Pay-As-You-Go */}
-            <div className="glass-card pricing-plan-card">
-              <span className="plan-tag font-mono">ON-DEMAND</span>
-              <h3 className="plan-name">Pay-As-You-Go</h3>
-              <p className="plan-desc">Perfect for testing automations, web scraping, and occasional agent runs.</p>
-              <div className="plan-price-box">
-                <span className="price-val">$0</span>
-                <span className="price-freq">/ month</span>
+            {/* Plan 1 — BYOK */}
+            <article className="card plan-card">
+              <span className="plan-tag font-mono">Free client</span>
+              <h2 className="plan-name">Bring Your Own Key</h2>
+              <p className="plan-desc">
+                Use OpenRent AI as the chat window for any provider account you already pay for.
+              </p>
+              <div className="plan-price">
+                <span className="plan-price-value">$0</span>
+                <span className="plan-price-freq">/ forever</span>
               </div>
-              <div className="plan-rate-sub">Pay 5 - 25 CT per active compute hour</div>
-              <ul className="plan-features-list">
-                <li><span>✓</span> 100 Free Test Credits on Signup</li>
-                <li><span>✓</span> Access to Basic & Intermediate Agents</li>
-                <li><span>✓</span> 2 Concurrent Browser Sandboxes</li>
-                <li><span>✓</span> Community Support on Discord</li>
-                <li><span>✓</span> Real-time Hedera HashScan Proofs</li>
-              </ul>
-              <Link to="/Demo" className="btn btn-outline full-width">
-                Get Started Free ⚡
-              </Link>
-            </div>
+              <p className="plan-price-note">You pay your provider directly at their rates</p>
 
-            {/* Plan 2: Pro Developer (Featured) */}
-            <div className="glass-card pricing-plan-card featured-plan highlight">
-              <div className="popular-badge">MOST POPULAR</div>
-              <span className="plan-tag font-mono">DEVELOPER & STARTUPS</span>
-              <h3 className="plan-name">Pro Workforce</h3>
-              <p className="plan-desc">For engineering teams delegating continuous scraping, ETL, and automated workflows.</p>
-              <div className="plan-price-box">
-                <span className="price-val">{isAnnual ? '$23.99' : '$29.99'}</span>
-                <span className="price-freq">/ month</span>
-              </div>
-              <div className="plan-rate-sub">Includes 150 CreditTokens + Priority Queues</div>
-              <ul className="plan-features-list">
-                <li><span>✓</span> Everything in Pay-As-You-Go</li>
-                <li><span>✓</span> Access to Advanced LLM & Reasoning Swarms</li>
-                <li><span>✓</span> 10 Concurrent Puppeteer/Selenium Nodes</li>
-                <li><span>✓</span> Priority Dispatch Execution Queue</li>
-                <li><span>✓</span> REST API & Webhook Dispatch Triggers</li>
-                <li><span>✓</span> Dedicated Discord Support Channel</li>
+              <ul className="plan-list">
+                <li><span aria-hidden="true">✓</span> All supported providers and models</li>
+                <li><span aria-hidden="true">✓</span> Custom OpenAI-compatible endpoints</li>
+                <li><span aria-hidden="true">✓</span> Ephemeral chat modal — messages reset on close</li>
+                <li><span aria-hidden="true">✓</span> No account, no email, no cookies</li>
+                <li><span aria-hidden="true">✓</span> Keys stay in the tab&apos;s memory only</li>
               </ul>
-              <Link to="/Demo" className="btn btn-primary full-width">
-                Start Pro Trial
-              </Link>
-            </div>
 
-            {/* Plan 3: Enterprise Swarm */}
-            <div className="glass-card pricing-plan-card">
-              <span className="plan-tag font-mono">ENTERPRISE CLUSTER</span>
-              <h3 className="plan-name">Custom Swarm</h3>
-              <p className="plan-desc">Dedicated compute clusters, custom smart contract logic, and certified human experts.</p>
-              <div className="plan-price-box">
-                <span className="price-val">{isAnnual ? '$119.99' : '$149.99'}</span>
-                <span className="price-freq">/ month</span>
+              <button
+                type="button"
+                className="btn btn-outline full-width"
+                onClick={() => openChat()}
+              >
+                Launch chat modal
+              </button>
+            </article>
+
+            {/* Plan 2 — Crypto Rental Pass (advertisement preview) */}
+            <article className="card plan-card is-featured">
+              <span className="plan-flag font-mono">Advertisement · coming soon</span>
+              <span className="plan-tag font-mono">Crypto Rental Pass</span>
+              <h2 className="plan-name">Rental Pass</h2>
+              <p className="plan-desc">
+                Rent pooled access to frontier models without an API key — and settle in crypto.
+              </p>
+              <div className="plan-price">
+                <span className="plan-price-value">{passPrice}</span>
+                <span className="plan-price-freq">/ month</span>
               </div>
-              <div className="plan-rate-sub">Includes 800 CreditTokens + Dedicated Nodes</div>
-              <ul className="plan-features-list">
-                <li><span>✓</span> Dedicated Private Mirror Node Access</li>
-                <li><span>✓</span> Unlimited Concurrent Agent Containers</li>
-                <li><span>✓</span> Direct Access to Principal Human Architects</li>
-                <li><span>✓</span> Custom Hedera EVM Contract Deployments</li>
-                <li><span>✓</span> 99.99% Guaranteed SLA & 24/7 Escrow Support</li>
+              <p className="plan-price-note">
+                {isAnnual
+                  ? 'Indicative preview · billed yearly ($228)'
+                  : 'Indicative preview · billed monthly'}
+              </p>
+
+              <ul className="plan-list">
+                <li><span aria-hidden="true">✓</span> No API key needed — model access is included</li>
+                <li><span aria-hidden="true">✓</span> Pooled access to OpenAI, Anthropic and Google models</li>
+                <li>
+                  <span aria-hidden="true">✓</span>
+                  <span>
+                    Pay in crypto — <strong>Hedera (HBAR)</strong> is a supported option
+                  </span>
+                </li>
+                <li><span aria-hidden="true">✓</span> Also planned: Bitcoin, Ethereum, USDT and USDC</li>
+                <li><span aria-hidden="true">✓</span> Chats still reset when you close the modal</li>
               </ul>
+
+              <Link to="/contact" className="btn btn-lime full-width">
+                Join the waitlist →
+              </Link>
+              <p className="plan-fineprint">
+                Not on sale yet. No payments are collected today.
+              </p>
+            </article>
+
+            {/* Plan 3 — Hosted & Teams */}
+            <article className="card plan-card">
+              <span className="plan-tag font-mono">Teams &amp; hosted</span>
+              <h2 className="plan-name">Hosted &amp; Teams</h2>
+              <p className="plan-desc">
+                A private hosted gateway or volume crypto billing for teams that need more than a
+                modal.
+              </p>
+              <div className="plan-price">
+                <span className="plan-price-value is-custom">Custom</span>
+              </div>
+              <p className="plan-price-note">Hosted provider roadmap · talk to us</p>
+
+              <ul className="plan-list">
+                <li><span aria-hidden="true">✓</span> Dedicated hosted endpoint (in development)</li>
+                <li><span aria-hidden="true">✓</span> Volume pricing in crypto or fiat</li>
+                <li><span aria-hidden="true">✓</span> Shared spend limits and policy controls</li>
+                <li><span aria-hidden="true">✓</span> Priority support from the OpenRent team</li>
+                <li><span aria-hidden="true">✓</span> Early access to new providers and features</li>
+              </ul>
+
               <Link to="/contact" className="btn btn-outline full-width">
-                Contact Enterprise Sales
+                Talk to us
               </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* Crypto advertisement band */}
+      <section className="section pricing-crypto-section">
+        <div className="container">
+          <div className="pricing-crypto-band">
+            <div className="pricing-crypto-copy">
+              <span className="badge badge-ink">Advertisement · preview only</span>
+              <h2>Rent AI models with crypto. No API key required.</h2>
+              <p>
+                The <strong>Crypto Rental Pass</strong> is our planned pay-as-you-go package for
+                renting AI models. <strong>Hedera (HBAR)</strong> is a supported payment option
+                alongside Bitcoin, Ethereum, USDT and USDC. Nothing is on sale yet — this section
+                is an early look at the package.
+              </p>
+              <div className="crypto-coins">
+                <span className="coin-chip coin-chip-hedera">
+                  <span className="coin-dot coin-dot-hedera" aria-hidden="true" />
+                  Hedera <strong>HBAR</strong>
+                </span>
+                <span className="coin-chip">Bitcoin BTC</span>
+                <span className="coin-chip">Ethereum ETH</span>
+                <span className="coin-chip">Tether USDT</span>
+                <span className="coin-chip">USD Coin USDC</span>
+              </div>
+              <p className="pricing-crypto-note">
+                Preview only — crypto rental packages are not on sale yet and OpenRent AI does not
+                request wallet connections or collect payments anywhere on this site.
+              </p>
+              <div className="pricing-crypto-actions">
+                <Link to="/contact" className="btn btn-primary">
+                  Join the Crypto Pass waitlist
+                </Link>
+                <Link to="/technology" className="btn btn-outline">
+                  How OpenRent works
+                </Link>
+              </div>
+            </div>
+
+            <div className="crypto-asset-list" aria-label="Planned crypto payment options">
+              <div className="crypto-asset-row is-primary">
+                <span className="crypto-asset-dot" aria-hidden="true" />
+                <span className="crypto-asset-name">Hedera</span>
+                <span className="crypto-asset-ticker font-mono">HBAR</span>
+                <span className="crypto-asset-status">Supported option</span>
+              </div>
+              <div className="crypto-asset-row">
+                <span className="crypto-asset-dot" aria-hidden="true" />
+                <span className="crypto-asset-name">Bitcoin</span>
+                <span className="crypto-asset-ticker font-mono">BTC</span>
+                <span className="crypto-asset-status">Planned</span>
+              </div>
+              <div className="crypto-asset-row">
+                <span className="crypto-asset-dot" aria-hidden="true" />
+                <span className="crypto-asset-name">Ethereum</span>
+                <span className="crypto-asset-ticker font-mono">ETH</span>
+                <span className="crypto-asset-status">Planned</span>
+              </div>
+              <div className="crypto-asset-row">
+                <span className="crypto-asset-dot" aria-hidden="true" />
+                <span className="crypto-asset-name">Tether</span>
+                <span className="crypto-asset-ticker font-mono">USDT</span>
+                <span className="crypto-asset-status">Planned</span>
+              </div>
+              <div className="crypto-asset-row">
+                <span className="crypto-asset-dot" aria-hidden="true" />
+                <span className="crypto-asset-name">USD Coin</span>
+                <span className="crypto-asset-ticker font-mono">USDC</span>
+                <span className="crypto-asset-status">Planned</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Pricing FAQ Section */}
+      {/* FAQ */}
       <section className="section pricing-faq-section">
         <div className="container">
           <div className="section-header">
-            <span className="badge badge-cyan">QUESTIONS & CLARIFICATIONS</span>
-            <h2>Frequently Asked Questions</h2>
-            <p>Everything you need to know about decentralized billing and CreditToken settlement.</p>
+            <span className="badge badge-outline">Questions</span>
+            <h2>Frequently asked questions</h2>
+            <p>Billing, privacy and what is actually live today.</p>
           </div>
 
-          <div className="faq-accordion-list">
-            {faqs.map((faq, idx) => {
+          <div className="pricing-faq">
+            {FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={idx} className={`faq-item glass-card ${isOpen ? 'open' : ''}`}>
-                  <button className="faq-question-btn" onClick={() => toggleFaq(idx)}>
+                <div key={faq.q} className={`faq-item ${isOpen ? 'open' : ''}`}>
+                  <button
+                    type="button"
+                    className="faq-question"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                  >
                     <span>{faq.q}</span>
-                    <span className="faq-toggle-icon">{isOpen ? '−' : '+'}</span>
+                    <span className="faq-icon" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
                   </button>
                   {isOpen && (
-                    <div className="faq-answer-body animate-fade-in">
+                    <div className="faq-answer animate-fade-in">
                       <p>{faq.a}</p>
                     </div>
                   )}
