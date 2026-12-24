@@ -145,3 +145,13 @@ git push origin main
 ## Disclaimer
 
 The **Crypto Rental Pass** and any crypto rental packages shown on this site are advertising previews only. They are not on sale, no payments are collected, and no wallet connection is requested. Prices and supported assets (including Hedera HBAR) are indicative and subject to change. See `/terms` and `/privacy` for details.
+
+## Educational Product Disclaimer
+
+  The Crypto Rental Pass and all crypto rental packages displayed on this website are presented strictly as educational and informational previews. They are intended to demonstrate hypothetical cryptocurrency rental concepts, digital asset pricing models, and potential use cases for educational purposes only.
+
+  These are not products or services currently offered for sale. No purchases or payments are accepted, no cryptocurrency transactions are conducted, and no wallet connection is requested or required.
+
+  All displayed prices, rental packages, and supported digital assets, including Hedera (HBAR), are illustrative, indicative, and subject to change. Nothing displayed constitutes an offer to sell, an investment opportunity, or financial advice.
+
+  For additional information, please review our Terms and Privacy Policy.
